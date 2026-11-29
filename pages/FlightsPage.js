@@ -29,6 +29,12 @@ export class FlightsPage {
             .locator('..')
             .locator('..')
             .getByRole('button', { name: 'add' });
+        this.dayViewSwitch = page.getByRole('columnheader', {
+            name: /^[A-Za-z]+ \d{4}$/
+        });
+        this.yearViewSwitch = page.getByRole('columnheader', {
+            name: /^\d{4}$/
+        });
     }
 
     async goto() {
@@ -58,12 +64,12 @@ export class FlightsPage {
     }
 
     async selectDepartureDate(date) {
-        const today = new Date();
+        /*const today = new Date();
 
         const currentYear = today.getFullYear();
         const currentMonth = today.toLocaleString('en-US', {
             month: 'long'
-        });
+        });*/
 
         const targetYear = date.getFullYear();
         const targetMonth = date.toLocaleString('en-US', {
@@ -75,19 +81,19 @@ export class FlightsPage {
         await this.departureDateInput.click();
 
         // Open month selection
-        await this.page.getByRole('columnheader', {
-            name: currentMonth,
-        }).click();
+        await this.dayViewSwitch.click();
+
+        // Open year selection
+        const displayedYear = Number(
+            (await this.yearViewSwitch.innerText()).trim()
+        );
 
         // Change year if necessary
-        if (targetYear !== currentYear) {
-            await this.page.getByRole('columnheader', {
-                name: String(currentYear),
-                exact: true
-            }).click();
+        if (targetYear !== displayedYear) {
+            await this.yearViewSwitch.click();
 
             // Navigate between decades
-            const currentDecade = Math.floor(currentYear / 10);
+            const currentDecade = Math.floor(displayedYear / 10);
             const targetDecade = Math.floor(targetYear / 10);
             const difference = targetDecade - currentDecade;
 

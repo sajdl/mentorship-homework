@@ -1,26 +1,39 @@
-export function generateRandomFutureDate() {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
+export function generateRandomFutureDate(maxDaysAhead = 365) {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
-    // Random year
-    const minYear = tomorrow.getFullYear();
-    const maxYear = minYear + 10;
+  const maxDate = new Date();
+  maxDate.setDate(maxDate.getDate() + maxDaysAhead);
 
-    const year = Math.floor(Math.random() * (maxYear - minYear + 1)) + minYear;
+  const randomBetween = (min, max) =>
+    Math.floor(Math.random() * (max - min + 1)) + min;
 
-    // Random month (0 = January, 11 = December)
-    const minMonth = year === minYear ? tomorrow.getMonth() : 0;
+  // Random year
+  const year = randomBetween(
+    tomorrow.getFullYear(),
+    maxDate.getFullYear()
+  );
 
-    const month = Math.floor(Math.random() * (12 - minMonth)) + minMonth;
+  // Random month
+  const minMonth = year === tomorrow.getFullYear()
+    ? tomorrow.getMonth() : 0;
 
-    // Random day
-    const minDay = year === minYear && month === tomorrow.getMonth()
-        ? tomorrow.getDate()
-        : 1;
+  const maxMonth = year === maxDate.getFullYear()
+    ? maxDate.getMonth() : 11;
 
-    const maxDay = new Date(year, month + 1, 0).getDate();
+  const month = randomBetween(minMonth, maxMonth);
 
-    const day = Math.floor(Math.random() * (maxDay - minDay + 1)) + minDay;
+  // Random day
+  const minDay = year === tomorrow.getFullYear()
+    && month === tomorrow.getMonth()
+    ? tomorrow.getDate() : 1;
 
-    return new Date(year, month, day);
+  const maxDay = year === maxDate.getFullYear()
+    && month === maxDate.getMonth()
+    ? maxDate.getDate()
+    : new Date(year, month + 1, 0).getDate();
+
+  const day = randomBetween(minDay, maxDay);
+
+  return new Date(year, month, day);
 }

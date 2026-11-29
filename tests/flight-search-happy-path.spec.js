@@ -3,7 +3,7 @@ import { FlightsPage } from '../pages/FlightsPage.js';
 import flightData from '../test-data/flightData.json' with { type: 'json' };
 import { generateRandomFutureDate } from '../utils/dateUtils.js';
 
-test('should select departure and destination airports', async ({ page }) => {
+test('should fill one-way flight search form with route, date, and passengers', async ({ page }) => {
   const flightsPage = new FlightsPage(page);
 
   await flightsPage.goto();
@@ -25,7 +25,12 @@ test('should select departure and destination airports', async ({ page }) => {
   await expect(flightsPage.destinationTrigger)
     .toContainText(flightData.destination.expected);
 
-  const departureDate = generateRandomFutureDate();
+  const departureDate = generateRandomFutureDate(365);
+
+  test.info().annotations.push({
+    type: 'departureDate',
+    description: departureDate.toDateString()
+  });
 
   await flightsPage.selectDepartureDate(departureDate);
 
@@ -43,7 +48,10 @@ test('should select departure and destination airports', async ({ page }) => {
 
   await flightsPage.selectPassengers(flightData.passengers.adults);
 
+  const adults = flightData.passengers.adults;
+  const expectedPassengers = `${adults} ${adults === 1 ? 'Passenger' : 'Passengers'}`;
+
   await expect(
-    page.getByText('2 Passengers', { exact: true })
+    page.getByText(expectedPassengers, { exact: true })
   ).toBeVisible();
 });
