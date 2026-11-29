@@ -25,7 +25,15 @@ test('should fill one-way flight search form with route, date, and passengers', 
   await expect(flightsPage.destinationTrigger)
     .toContainText(flightData.destination.expected);
 
-  const departureDate = generateRandomFutureDate(365);
+  const fixedDate = process.env.DEPARTURE_DATE;
+
+  const departureDate = fixedDate
+    ? new Date(`${fixedDate}T12:00:00`)
+    : generateRandomFutureDate(365);
+
+  if (Number.isNaN(departureDate.getTime())) {
+    throw new Error('Invalid DEPARTURE_DATE. Use YYYY-MM-DD.');
+  }
 
   test.info().annotations.push({
     type: 'departureDate',
