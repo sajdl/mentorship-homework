@@ -2,15 +2,9 @@ export class FlightsPage {
     constructor(page) {
         this.page = page;
         this.originTrigger = page.locator('#fl_from_trigger');
-        this.originLabel = this.originTrigger.getByText('Departure City or Airport');
-        this.originInput = page.getByRole('textbox', {
-            name: 'Departure City or Airport'
-        });
+        this.originInput = page.locator('#fl_from_input');
         this.destinationTrigger = page.locator('#fl_to_trigger');
-        this.destinationLabel = this.destinationTrigger.getByText('Arrival City or Airport');
-        this.destinationInput = page.getByRole('textbox', {
-            name: 'Arrival City or Airport'
-        });
+        this.destinationInput = page.locator('#fl_to_input');
         this.departureDateInput = page.getByRole('textbox', {
             name: 'Departure Date'
         });
@@ -35,6 +29,9 @@ export class FlightsPage {
         this.yearViewSwitch = page.getByRole('columnheader', {
             name: /^\d{4}$/
         });
+        this.searchButton = page.getByRole('button', {
+            name: 'Search Flights'
+        });
     }
 
     async goto() {
@@ -42,35 +39,24 @@ export class FlightsPage {
     }
 
     async acceptConsent() {
-        const confirmationButton = this.page.getByRole('button', {
-            name: 'I Understand & Continue'
-        });
-
-        if (await confirmationButton.isVisible()) {
-            await confirmationButton.click();
-        }
+        await this.page.getByRole('button', {
+            name: 'I Understand',
+            exact: true
+        }).click();
     }
 
     async selectOrigin(city, airport) {
-        await this.originLabel.click();
+        await this.originTrigger.click();
         await this.originInput.fill(city);
         await this.page.getByText(airport, { exact: true }).click();
     }
 
     async selectDestination(city, airport) {
-        await this.destinationLabel.click();
         await this.destinationInput.fill(city);
         await this.page.getByText(airport, { exact: true }).click();
     }
 
     async selectDepartureDate(date) {
-        /*const today = new Date();
-
-        const currentYear = today.getFullYear();
-        const currentMonth = today.toLocaleString('en-US', {
-            month: 'long'
-        });*/
-
         const targetYear = date.getFullYear();
         const targetMonth = date.toLocaleString('en-US', {
             month: 'short'
@@ -129,5 +115,9 @@ export class FlightsPage {
         for (let i = 1; i < adults; i++) {
             await this.adultAddButton.click();
         }
+    }
+
+    async searchFlights() {
+        await this.searchButton.click();
     }
 }

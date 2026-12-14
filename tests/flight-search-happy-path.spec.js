@@ -2,8 +2,9 @@ import { test, expect } from '@playwright/test';
 import { FlightsPage } from '../pages/FlightsPage.js';
 import flightData from '../test-data/flightData.json' with { type: 'json' };
 import { generateRandomFutureDate } from '../utils/dateUtils.js';
+import { FlightResultsPage } from '../pages/FlightResultsPage.js';
 
-test('should fill one-way flight search form with route, date, and passengers', async ({ page }) => {
+test('should search one-way flights and display matching results', async ({ page }) => {
   const flightsPage = new FlightsPage(page);
 
   await flightsPage.goto();
@@ -62,4 +63,41 @@ test('should fill one-way flight search form with route, date, and passengers', 
   await expect(
     page.getByText(expectedPassengers, { exact: true })
   ).toBeVisible();
+
+  await flightsPage.searchFlights();
+
+  const originCode = flightData.origin.iata;
+  const destinationCode = flightData.destination.iata;
+
+  await expect(page).toHaveURL(url =>
+    url.pathname.startsWith(
+      `/flights/${originCode.toLowerCase()}/${destinationCode.toLowerCase()}/oneway/`
+    )
+  );
+
+  const resultsPage = new FlightResultsPage(page);
+
+  await expect(resultsPage.routeSummary)
+    .toContainText(`${originCode} → ${destinationCode}`);
+
+  await expect(resultsPage.resultsCount)
+    .toHaveText(/^[1-9]\d* Flights?$/);
+
+  await expect(resultsPage.routeSummary)
+    .toContainText('BEG → VIE');
+
+  const expectedResultsDate = `${departureDate.getDate()} ${departureDate.toLocaleDateString('en-US', {
+    month: 'short'
+  })}`;
+
+  await expect(resultsPage.routeSummary)
+    .toContainText(expectedResultsDate);
+
+  await expect(resultsPage.tripTypeLabel)
+    .toContainText('One Way');
+
+  await expect(resultsPage.travelersCount)
+    .toContainText(
+      new RegExp(`^${flightData.passengers.adults}\\s*·`)
+    );
 });
